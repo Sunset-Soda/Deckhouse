@@ -1,0 +1,28 @@
+.skins { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+.skins .eyebrow { margin-right: 4px; }
+.dd { position: relative; max-width: 100%; }
+.dd-btn { font: 600 0.95rem var(--font-ui); display: inline-flex; align-items: center; gap: 10px; width: 15.5rem; max-width: 100%; padding: 6px 14px 6px 7px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; text-align: left; }
+.dd-btn:hover { border-color: var(--ink-2); }
+.dd-btn[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.dd-btn .chev { width: 13px; height: 9px; margin-left: auto; flex: none; transition: transform 0.2s ease; }
+.dd-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.dd-list { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; width: max(100%, 15.5rem); max-width: calc(100vw - 32px); margin: 0; padding: 6px; list-style: none; background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22); max-height: min(70vh, 27rem); overflow-y: auto; }
+.dd-list:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.opt { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; cursor: pointer; font: 600 0.95rem var(--font-ui); color: var(--ink); }
+.opt.active { background: var(--accent-soft); }
+.opt[aria-selected="true"] { box-shadow: inset 0 0 0 1.5px var(--accent); }
+@media (prefers-reduced-motion: reduce) { .dd-btn .chev { transition: none; } }
+.modesw { display: inline-flex; border: 1.5px solid var(--line); border-radius: 999px; padding: 2px; background: var(--surface); }
+.modesw button { font: 600 0.85rem var(--font-ui); padding: 5px 12px; border-radius: 999px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+.modesw button:hover { background: var(--accent-soft); }
+.modesw button[aria-pressed="true"] { background: var(--btn-bg); color: var(--btn-fg); }
+.modesw button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.sw { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); background: linear-gradient(135deg, var(--s1) 0 34%, var(--s2) 34% 67%, var(--s3) 67%); flex: none; }
+/* Grape headline is cut up like a ransom note: each letter gets its own face and scrap */
+.rn { display: inline-block; padding: 0.04em 0.1em; margin: 0 0.02em; line-height: 1.05; text-shadow: none; }
+.rn-word { display: inline-block; white-space: nowrap; }
+.rn.v0 { font-family: "Special Elite", monospace; background: var(--surface); color: var(--ink); transform: rotate(-3deg); }
+.rn.v1 { font-family: "Abril Fatface", serif; background: var(--ink); color: var(--surface); transform: rotate(2deg); }
+.rn.v2 { font-family: "Permanent Marker", cursive; background: var(--accent); color: var(--surface); transform: rotate(-1.5deg); }
+.rn.v3 { font-family: "Rubik Mono One", sans-serif; font-size: 0.8em; background: var(--tile-2); color: var(--ink); transform: rotate(3deg); }
+.rn.v4 { font-family: "Courier Prime", monospace; font-weight: 700; background: var(--accent-soft); color: var(--ink); transform: rotate(-2deg); }

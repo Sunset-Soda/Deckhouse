@@ -1,0 +1,190 @@
+<main class="wrap" id="wrap">
+  <header>
+    <div class="brand">
+{{DECOS}}
+      <h1 id="title" aria-label="Card games">Klondike</h1>
+    </div>
+    <div class="skins" id="skins">
+      <span class="eyebrow" id="gameLbl">Game</span>
+      <div class="dd" id="gdd">
+        <button type="button" class="dd-btn" id="gddBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="gddList" aria-labelledby="gameLbl gddName">
+          <span class="gico" id="gddIco">♠︎</span>
+          <span id="gddName">Klondike</span>
+          <svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 L6 6.5 L11 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="dd-list" id="gddList" role="listbox" tabindex="-1" aria-labelledby="gameLbl" hidden>
+          <li role="presentation" class="gdd-group">Solitaire</li>
+          <li role="option" class="opt gopt" id="gopt-klondike" data-game="klondike" aria-selected="true"><span class="gico">♠︎</span>Klondike</li>
+          <li role="option" class="opt gopt" id="gopt-freecell" data-game="freecell" aria-selected="false"><span class="gico">♥︎</span>FreeCell</li>
+          <li role="option" class="opt gopt" id="gopt-spider" data-game="spider" aria-selected="false"><span class="gico">♣︎</span>Spider</li>
+          <li role="option" class="opt gopt" id="gopt-yukon" data-game="yukon" aria-selected="false"><span class="gico">❄</span>Yukon</li>
+          <li role="option" class="opt gopt" id="gopt-golf" data-game="golf" aria-selected="false"><span class="gico">⚑</span>Golf</li>
+          <li role="option" class="opt gopt" id="gopt-pyramid" data-game="pyramid" aria-selected="false"><span class="gico">♦︎</span>Pyramid</li>
+          <li role="option" class="opt gopt" id="gopt-tripeaks" data-game="tripeaks" aria-selected="false"><span class="gico">▲</span>TriPeaks</li>
+          <li role="option" class="opt gopt" id="gopt-accordion" data-game="accordion" aria-selected="false"><span class="gico">≋</span>Accordion</li>
+          <li role="presentation" class="gdd-group">Against the computer</li>
+          <li role="option" class="opt gopt" id="gopt-crazy8" data-game="crazy8" aria-selected="false"><span class="gico">8</span>Crazy Eights</li>
+          <li role="option" class="opt gopt" id="gopt-gofish" data-game="gofish" aria-selected="false"><span class="gico">?</span>Go Fish</li>
+          <li role="option" class="opt gopt" id="gopt-hearts" data-game="hearts" aria-selected="false"><span class="gico">♥︎</span>Hearts</li>
+          <li role="option" class="opt gopt" id="gopt-gin" data-game="gin" aria-selected="false"><span class="gico">10</span>Gin Rummy</li>
+          <li role="option" class="opt gopt" id="gopt-blackjack" data-game="blackjack" aria-selected="false"><span class="gico">21</span>Blackjack</li>
+        </ul>
+      </div>
+      <span class="eyebrow" id="themeLbl">Theme</span>
+      <div class="dd" id="dd">
+        <button type="button" class="dd-btn" id="ddBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="ddList" aria-labelledby="themeLbl ddName">
+          <span class="sw" id="ddSw"></span>
+          <span id="ddName">Cherry Pop</span>
+          <svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 L6 6.5 L11 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="dd-list" id="ddList" role="listbox" tabindex="-1" aria-labelledby="themeLbl" hidden>
+{{OPTS}}
+        </ul>
+      </div>
+      <div class="modesw" id="modeSw" role="group" aria-label="Light or dark mode">
+        <button type="button" data-mode="auto" aria-pressed="true" title="Match my device">Auto</button>
+        <button type="button" data-mode="light" aria-pressed="false">Light</button>
+        <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
+      </div>
+      <button type="button" class="gear" id="btnSettings" aria-label="Settings" title="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Zm7.4-2.2c.05-.33.1-.66.1-1s-.04-.67-.1-1l2-1.55-2-3.46-2.37.95a7.6 7.6 0 0 0-1.73-1L15 3.4h-4l-.3 2.54c-.62.25-1.2.58-1.73 1l-2.37-.95-2 3.46 2 1.55c-.05.33-.1.66-.1 1s.04.67.1 1l-2 1.55 2 3.46 2.37-.95c.53.42 1.1.75 1.73 1l.3 2.54h4l.3-2.54c.62-.25 1.2-.58 1.73-1l2.37.95 2-3.46-2-1.55Z"/></svg><i class="dot" id="gearDot" hidden></i></button>
+    </div>
+  </header>
+
+  <section class="panel" aria-label="Game controls">
+    <div class="stats" aria-live="off">
+      <div class="stat"><b id="stScore">0</b><span id="stScoreLbl">Score</span></div>
+      <div class="stat"><b id="stMoves">0</b><span id="stMovesLbl">Moves</span></div>
+      <div class="stat"><b id="stTime">0:00</b><span>Time</span></div>
+      <div class="stat"><b id="stStock">24</b><span id="stExtraLbl">Stock</span></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn primary" id="btnHint">Hint <kbd>H</kbd></button>
+      <button type="button" class="btn ghost" id="btnUndo">Undo <kbd>U</kbd></button>
+      <button type="button" class="btn ghost" id="btnNew">New game <kbd>N</kbd></button>
+      <div class="modesw" id="optSw" role="group" aria-label="Game options"></div>
+      <button type="button" class="btn ghost" id="btnHow">How to play</button>
+      <button type="button" class="btn ghost" id="btnCards">My cards</button>
+      <button type="button" class="btn primary" id="btnFinish" hidden>Auto-finish</button>
+    </div>
+    <div class="hintbar" id="hintbar" role="status" aria-live="polite"></div>
+    <p class="ruleline" id="ruleLine" hidden></p>
+  </section>
+
+  <div class="table" id="table"></div>
+
+  <p class="keys">
+    <span><kbd>H</kbd> hint (again for another idea)</span>
+    <span><kbd>Enter</kbd> play the hint</span>
+    <span><kbd>U</kbd> undo</span>
+    <span><kbd>N</kbd> new game</span>
+    <span id="tip"></span>
+  </p>
+</main>
+
+<div class="overlay" id="winOv" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <h2 id="winTitle">You won!</h2>
+    <div class="wstats">
+      <div class="stat"><b id="wScore">0</b><span>Score</span></div>
+      <div class="stat"><b id="wMoves">0</b><span>Moves</span></div>
+      <div class="stat"><b id="wTime">0:00</b><span>Time</span></div>
+    </div>
+    <div class="row"><button type="button" class="btn primary" id="winNew">Deal again</button><button type="button" class="btn ghost" id="winRules" hidden>Change rules</button><button type="button" class="btn ghost" id="winClose">Look at the table</button></div>
+  </div>
+</div>
+
+<div class="rulebanner" id="ruleBanner" role="status" aria-live="assertive" hidden><div class="rb-burst" aria-hidden="true"></div><div class="rb-card"></div></div>
+
+<div class="overlay" id="howOv" hidden>
+  <div class="sheet wide howsheet" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+    <h2 id="howTitle" tabindex="-1">How to play</h2>
+    <p class="howgoal" id="howGoal"></p>
+    <h3 class="eyebrow">How it works</h3>
+    <ol class="howlist" id="howList"></ol>
+    <div id="howTipsBox"><h3 class="eyebrow">Tips</h3><ul class="howlist tips" id="howTips"></ul></div>
+    <p class="howkeys"><kbd>H</kbd> shows a hint, <kbd>Enter</kbd> plays it, <kbd>N</kbd> starts a new game.</p>
+    <div class="row"><button type="button" class="btn primary" id="howClose">Got it</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="chooseOv" hidden>
+  <div class="sheet choose" role="dialog" aria-modal="true" aria-labelledby="chooseTitle">
+    <h2 id="chooseTitle"></h2>
+    <div class="chgrid" id="chooseGrid"></div>
+    <div class="row"><button type="button" class="btn ghost" id="chooseCancel">Cancel <kbd>Esc</kbd></button></div>
+  </div>
+</div>
+
+<div class="overlay" id="setOv" hidden>
+  <div class="sheet wide setsheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="sethead">
+      <h2 id="setTitle" tabindex="-1">Settings</h2>
+      <button type="button" class="btn ghost small" id="setClose" aria-label="Close settings">Close <kbd>Esc</kbd></button>
+    </div>
+    <div class="settabs" role="tablist" aria-label="Settings sections" id="setTabs">
+      <button type="button" role="tab" id="tab-rules" data-tab="rules" aria-controls="pane-rules" aria-selected="true">House rules</button>
+      <button type="button" role="tab" id="tab-updates" data-tab="updates" aria-controls="pane-updates" aria-selected="false" tabindex="-1">Updates<i class="dot" id="updDot" hidden></i></button>
+      <button type="button" role="tab" id="tab-logs" data-tab="logs" aria-controls="pane-logs" aria-selected="false" tabindex="-1">Logs</button>
+      <button type="button" role="tab" id="tab-about" data-tab="about" aria-controls="pane-about" aria-selected="false" tabindex="-1">About</button>
+    </div>
+
+    <section class="setpane" id="pane-rules" role="tabpanel" aria-labelledby="tab-rules">
+      <h3 class="pane-h" id="rulesTitle">House rules</h3>
+      <p id="rulesIntro"></p>
+      <div class="row" id="rulePresets" role="group" aria-label="Rule presets"></div>
+      <div id="ruleList"></div>
+      <div class="row stick"><button type="button" class="btn primary" id="rulesStart">Start game</button><button type="button" class="btn ghost" id="rulesCancel">Cancel</button></div>
+    </section>
+
+    <section class="setpane" id="pane-updates" role="tabpanel" aria-labelledby="tab-updates" hidden>
+      <div class="verbox"><div><span class="eyebrow">You have</span><b class="ver" id="updCur">v1.0.0</b></div><div id="updNewBox" hidden><span class="eyebrow">Latest</span><b class="ver" id="updNew"></b></div></div>
+      <div class="status" id="updStatus" role="status" aria-live="polite">Not checked yet.</div>
+      <div class="row"><button type="button" class="btn primary" id="updCheck">Check for updates</button><a class="btn ghost" id="updGet" href="#" target="_blank" rel="noopener noreferrer" hidden>Download</a><button type="button" class="btn ghost" id="updInstall" hidden>Install update</button></div>
+      <div id="updNotesBox" hidden><h3 class="eyebrow">What's new</h3><pre class="notes" id="updNotes"></pre></div>
+      <label class="rule inline"><input type="checkbox" id="updAuto"><span class="rtx"><b>Check automatically</b><small>Looks for a new version when the app opens, at most twice a day. Nothing is installed without you.</small></span></label>
+      <details id="updAdv"><summary>Update source</summary>
+        <div class="field"><label for="updRepo">GitHub repository</label><input type="text" id="updRepo" spellcheck="false" autocomplete="off" placeholder="owner/name"></div>
+        <div class="row"><button type="button" class="btn ghost small" id="updRepoSave">Save</button><button type="button" class="btn ghost small" id="updRepoReset">Use default</button></div>
+        <p class="fine">The app reads the newest published release of this repository. It only looks; it never downloads on its own.</p>
+      </details>
+    </section>
+
+    <section class="setpane" id="pane-logs" role="tabpanel" aria-labelledby="tab-logs" hidden>
+      <p>Each time the app opens it writes a log of what happened: your settings, every move and any errors. If something goes wrong, download the log from that session, or copy it, and send it to me.</p>
+      <div class="status" id="logNow" role="status"></div>
+      <div class="row"><button type="button" class="btn primary" id="logDl">Download this session</button><button type="button" class="btn ghost" id="logCopy">Copy</button><button type="button" class="btn ghost" id="logAll">Download all</button></div>
+      <p class="fine" id="logHint"></p>
+      <h3 class="eyebrow">Recent sessions</h3>
+      <div class="sets" id="logList"></div>
+      <div class="row"><button type="button" class="btn ghost small" id="logClear">Delete old logs</button><span class="fine" id="logClearMsg"></span></div>
+      <details id="logView"><summary>View this session's log</summary><textarea id="logText" readonly rows="10" spellcheck="false" aria-label="Current session log"></textarea></details>
+    </section>
+
+    <section class="setpane" id="pane-about" role="tabpanel" aria-labelledby="tab-about" hidden>
+      <dl class="about" id="aboutList"></dl>
+      <p class="fine">Your saved rules, card sets, scores and theme stay on this device.</p>
+    </section>
+  </div>
+</div>
+
+<div class="overlay" id="deckOv" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="deckTitle">
+    <h2 id="deckTitle">My cards</h2>
+    <p>Add a folder of card images. Every <code>.png</code> and <code>.jpg</code> inside it is read, including sub-folders. Faces are matched by file name, for example <code>ace_of_spades.png</code>, <code>10_of_hearts.jpg</code>, <code>QD.png</code> or <code>hearts_07.png</code>. Any file with <code>back</code> in its name becomes the card back. Each folder is saved as a set you can give to any theme.</p>
+    <div class="row">
+      <button type="button" class="btn primary" id="deckPick">Add a folder</button>
+      <button type="button" class="btn ghost" id="deckDone">Done</button>
+    </div>
+    <div class="drop-note">You can also drop a folder anywhere on this page.</div>
+    <div class="status" id="deckStatus" role="status" aria-live="polite"></div>
+    <div class="field"><label for="curDeckSel">Cards for <b id="curThemeName">this theme</b></label><select id="curDeckSel"></select></div>
+    <div class="row" id="backRow" hidden><label for="backSel">Card back</label><select id="backSel"></select></div>
+    <div class="deckgrid" id="deckGrid" aria-label="Faces in use"></div>
+    <h3 class="eyebrow">Saved card sets</h3>
+    <div class="sets" id="setList"></div>
+    <details id="mapBox"><summary>Choose cards for every theme</summary><div class="maplist" id="mapList"></div></details>
+    <details id="skipBox" hidden><summary id="skipSum"></summary><ul id="skipList"></ul></details>
+  </div>
+</div>
+<div class="dragveil" aria-hidden="true">Drop the folder to import it</div>
+<input type="file" id="deckInput" webkitdirectory directory multiple hidden>

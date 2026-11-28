@@ -1,0 +1,5 @@
+index.test.html
+*.png
+node_modules/
+dist/
+*.AppImage
