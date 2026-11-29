@@ -1,5 +1,6 @@
-index.test.html
-*.png
-node_modules/
-dist/
 *.AppImage
+*.png
+dist/
+index.test.html
+node_modules/
+!build/icon.png

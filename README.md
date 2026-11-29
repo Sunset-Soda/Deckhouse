@@ -37,16 +37,40 @@ rebuild, publish a release whose tag is the new version (e.g. `v1.1.0`) and atta
 Every launch writes a session log (environment, settings, each move, errors, and a game-state snapshot) to
 IndexedDB and keeps the last 10. Settings → Logs lets you download or copy any of them.
 
-## Wrapping as an AppImage
+## AppImage (Linux)
 
-The app is the single file `index.html`. A desktop wrapper may optionally expose `window.solitaireHost`
-(before the page loads) to hook in:
+The desktop app is a thin [Electron](https://www.electronjs.org/) shell (`electron/`) around `index.html`.
+
+**Easiest: let GitHub build it.** Push a tag and the *Build AppImage* workflow builds it and attaches
+`Deckhouse-<version>-x64.AppImage` to the release (the tag, minus the `v`, becomes the app version):
+
+```
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+It also runs by hand from the Actions tab (*Run workflow*); the AppImage is then a downloadable build artifact.
+
+**Or build locally** (needs Node 20+ and Python 3):
+
+```
+npm install
+npm run dist          # -> dist/Deckhouse-<version>-x64.AppImage
+chmod +x dist/*.AppImage && ./dist/Deckhouse-*.AppImage
+npm start             # run unpackaged while developing
+```
+
+The app writes a live log to `~/.config/Deckhouse/logs/` as well as the in-app session logs, and the
+Logs tab saves through a normal Save dialog.
+
+### Host hook
+
+The shell exposes `window.solitaireHost` (see `electron/preload.js`). The page uses it if present:
 
 | member | purpose |
 | --- | --- |
 | `info` | object with extra environment details, written to every log |
-| `log(line)` | receives every log line, e.g. to mirror to a file on disk |
+| `log(line)` | receives every log line, mirrored to a file on disk |
 | `saveLog(name, text)` | called by the Logs tab instead of a browser download |
-| `installUpdate({tag,url,name})` | if present, an *Install update* button appears |
+| `installUpdate({tag,url,name})` | optional; if present an *Install update* button appears |
 
 None of these are required; without them the app runs as a plain web page.

@@ -1,0 +1,31 @@
+{
+  "name": "deckhouse",
+  "productName": "Deckhouse",
+  "version": "1.0.0",
+  "description": "Thirteen card games in one app",
+  "author": "Sunset-Soda",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "build:web": "python3 build.py",
+    "start": "python3 build.py && electron .",
+    "dist": "python3 build.py && electron-builder --linux AppImage --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.sunsetsoda.deckhouse",
+    "productName": "Deckhouse",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["index.html", "electron/**", "package.json"],
+    "artifactName": "Deckhouse-${version}-${arch}.${ext}",
+    "linux": {
+      "target": [{ "target": "AppImage", "arch": ["x64"] }],
+      "category": "Game",
+      "icon": "build/icon.png"
+    }
+  }
+}
