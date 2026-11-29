@@ -1038,6 +1038,10 @@ a.btn { text-decoration: none; }
 :root[data-skin="moon"] .settabs button[aria-selected="true"] { box-shadow: 0 3px 0 var(--btn-edge); }
 @media (max-width: 560px) { .gear { width: 36px; height: 36px; } .settabs button { padding: 6px 12px; font-size: 0.85rem; } }
 
+.bar { height: 10px; border-radius: 999px; background: var(--accent-soft); overflow: hidden; border: 1.5px solid var(--line); }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.2s linear; }
+.toast { position: fixed; z-index: 60; left: 50%; bottom: max(18px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); max-width: min(92vw, 30rem); padding: 12px 18px; border-radius: var(--r-btn); background: var(--btn-bg); color: var(--btn-fg); border: var(--card-bw) solid var(--btn-edge); font: 600 0.95rem var(--font-ui); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3); cursor: pointer; text-align: center; }
+
 </style>
 <div class="bgart" aria-hidden="true">
   <!-- Cherry Pop: pink gingham with cherries, bows and sparkles -->
@@ -1656,6 +1660,8 @@ a.btn { text-decoration: none; }
   </div>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
 <div class="overlay" id="setOv" hidden>
   <div class="sheet wide setsheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
     <div class="sethead">
@@ -1680,7 +1686,8 @@ a.btn { text-decoration: none; }
     <section class="setpane" id="pane-updates" role="tabpanel" aria-labelledby="tab-updates" hidden>
       <div class="verbox"><div><span class="eyebrow">You have</span><b class="ver" id="updCur">v1.0.0</b></div><div id="updNewBox" hidden><span class="eyebrow">Latest</span><b class="ver" id="updNew"></b></div></div>
       <div class="status" id="updStatus" role="status" aria-live="polite">Not checked yet.</div>
-      <div class="row"><button type="button" class="btn primary" id="updCheck">Check for updates</button><a class="btn ghost" id="updGet" href="#" target="_blank" rel="noopener noreferrer" hidden>Download</a><button type="button" class="btn ghost" id="updInstall" hidden>Install update</button></div>
+      <div class="row"><button type="button" class="btn primary" id="updCheck">Check for updates</button><a class="btn ghost" id="updGet" href="#" target="_blank" rel="noopener noreferrer" hidden>Download</a><button type="button" class="btn primary" id="updInstall" hidden>Install update</button><button type="button" class="btn primary" id="updRestart" hidden>Restart now</button></div>
+      <div class="bar" id="updBar" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="updBarFill"></i></div>
       <div id="updNotesBox" hidden><h3 class="eyebrow">What's new</h3><pre class="notes" id="updNotes"></pre></div>
       <label class="rule inline"><input type="checkbox" id="updAuto"><span class="rtx"><b>Check automatically</b><small>Looks for a new version when the app opens, at most twice a day. Nothing is installed without you.</small></span></label>
       <details id="updAdv"><summary>Update source</summary>
@@ -1734,7 +1741,7 @@ a.btn { text-decoration: none; }
 /* ===== Session logger: one log per launch, kept on this device (last 10) ===== */
 var CLOG = (function () {
   'use strict';
-  var VERSION = '1.0.1', MAX = 3000, KEEP = 10, DBN = 'deckhouse-logs', STORE = 'sessions';
+  var VERSION = '1.1.0', MAX = 3000, KEEP = 10, DBN = 'deckhouse-logs', STORE = 'sessions';
   var t0 = Date.now();
   var sess = { id: new Date(t0).toISOString().replace(/[-:T]/g, '').slice(0, 14) + '-' + Math.random().toString(36).slice(2, 6), started: t0, updated: t0, version: VERSION, errors: 0, entries: [], env: null, snap: '' };
   var snapFn = null, hostLog = null, timer = 0, dbp = null;
@@ -5139,6 +5146,8 @@ function backFan(g, list, x, y, width, z0) {
   });
 
   /* ---------- updates ---------- */
+  var host = window.solitaireHost, canInstall = !!(host && host.info && host.info.canInstall && typeof host.installUpdate === 'function');
+  var inst = { state: 'idle', pct: 0, msg: '' };   /* install progress: idle, downloading, ready, error */
   var upd = null;   /* last result: {t, tag, name, body, url, dl, dlName, size, newer, err} */
   try { upd = JSON.parse(load('sol-upd-last') || 'null'); } catch (e) { upd = null; }
   function repo() { return (load('sol-upd-repo') || REPO_DEF).trim(); }
@@ -5158,16 +5167,29 @@ function backFan(g, list, x, y, width, z0) {
     $('updCur').textContent = 'v' + CLOG.version;
     $('updAuto').checked = load('sol-upd-auto') !== '0';
     $('updRepo').value = repo();
-    var s = $('updStatus'), get = $('updGet'), inst = $('updInstall');
-    get.hidden = true; inst.hidden = true; $('updNotesBox').hidden = true; $('updNewBox').hidden = true;
+    var s = $('updStatus'), get = $('updGet'), ib = $('updInstall');
+    get.hidden = true; ib.hidden = true; $('updRestart').hidden = true; $('updBar').hidden = true; $('updCheck').disabled = inst.state === 'downloading';
+    $('updNotesBox').hidden = true; $('updNewBox').hidden = true;
     if (!upd) { s.textContent = 'Not checked yet.'; return; }
     if (upd.err) { s.textContent = upd.err + (upd.t ? ' (tried ' + ago(upd.t) + ')' : ''); return; }
     $('updNewBox').hidden = false; $('updNew').textContent = upd.tag;
     if (upd.newer) {
       s.textContent = 'A new version is ready: ' + upd.tag + (upd.name && upd.name !== upd.tag ? ' — ' + upd.name : '') + '. Checked ' + ago(upd.t) + '.';
-      get.hidden = false; get.href = upd.dl || upd.url;
-      get.textContent = upd.dlName ? 'Download ' + upd.dlName + (upd.size ? ' (' + mb(upd.size) + ')' : '') : 'Open release page';
-      if (window.solitaireHost && typeof window.solitaireHost.installUpdate === 'function' && upd.dl) inst.hidden = false;
+      if (canInstall && upd.dl) {
+        if (inst.state === 'downloading') {
+          s.textContent = 'Downloading ' + upd.tag + '… ' + Math.round(inst.pct * 100) + '%';
+          $('updBar').hidden = false; $('updBarFill').style.width = Math.round(inst.pct * 100) + '%'; $('updBar').setAttribute('aria-valuenow', Math.round(inst.pct * 100));
+        } else if (inst.state === 'ready') {
+          s.textContent = 'Deckhouse ' + upd.tag + ' is installed. Restart to start using it.'; $('updRestart').hidden = false;
+        } else {
+          if (inst.state === 'error') s.textContent = inst.msg;
+          ib.hidden = false; ib.textContent = 'Install ' + upd.tag + (upd.size ? ' (' + mb(upd.size) + ')' : '');
+          get.hidden = false; get.href = upd.url || upd.dl; get.textContent = 'Release page';
+        }
+      } else {
+        get.hidden = false; get.href = upd.dl || upd.url;
+        get.textContent = upd.dlName ? 'Download ' + upd.dlName + (upd.size ? ' (' + mb(upd.size) + ')' : '') : 'Open release page';
+      }
     } else s.textContent = 'You are up to date. Checked ' + ago(upd.t) + '.';
     if (upd.body) { $('updNotesBox').hidden = false; $('updNotes').textContent = upd.body; }
   }
@@ -5187,7 +5209,7 @@ function backFan(g, list, x, y, width, z0) {
         if (!res.ok) return { t: Date.now(), err: 'GitHub answered with an error (' + res.status + ').' };
         return res.json().then(function (j) {
           var a = (j.assets || []), pick = a.filter(function (x) { return /\.AppImage$/i.test(x.name); })[0] || null;
-          return { t: Date.now(), tag: j.tag_name || j.name || '?', name: j.name || '', body: String(j.body || '').slice(0, 4000), url: j.html_url || '', dl: pick ? pick.browser_download_url : '', dlName: pick ? pick.name : '', size: pick ? pick.size : 0, newer: newerThan(j.tag_name || j.name, CLOG.version) };
+          return { t: Date.now(), tag: j.tag_name || j.name || '?', name: j.name || '', body: String(j.body || '').slice(0, 4000), url: j.html_url || '', dl: pick ? pick.browser_download_url : '', dlName: pick ? pick.name : '', size: pick ? pick.size : 0, sha: pick && /^sha256:/.test(pick.digest || '') ? pick.digest.slice(7) : '', newer: newerThan(j.tag_name || j.name, CLOG.version) };
         });
       })
       .catch(function (e) {
@@ -5198,6 +5220,7 @@ function backFan(g, list, x, y, width, z0) {
         if (!res.err) store('sol-upd-last', JSON.stringify(res));
         CLOG.info('update result', res.err ? { error: res.err } : { latest: res.tag, newer: res.newer, asset: res.dlName });
         dot(); btn.disabled = false;
+        if (silent && res.newer && !res.err && load('sol-upd-told') !== res.tag) { store('sol-upd-told', res.tag); toast('Deckhouse ' + res.tag + ' is available. Settings \u203a Updates has it.'); }
         if (!silent || curTab === 'updates' && !$('setOv').hidden) renderUpdates();
         store('sol-upd-time', String(Date.now()));
       });
@@ -5206,9 +5229,23 @@ function backFan(g, list, x, y, width, z0) {
   $('updAuto').addEventListener('change', function (e) { store('sol-upd-auto', e.target.checked ? '1' : '0'); CLOG.info('auto update check', e.target.checked); });
   $('updRepoSave').addEventListener('click', function () { var v = $('updRepo').value.trim(); store('sol-upd-repo', v); upd = null; try { localStorage.removeItem('sol-upd-last'); } catch (e) {} CLOG.info('update source', v); dot(); renderUpdates(); });
   $('updRepoReset').addEventListener('click', function () { try { localStorage.removeItem('sol-upd-repo'); localStorage.removeItem('sol-upd-last'); } catch (e) {} upd = null; dot(); renderUpdates(); });
+  if (canInstall && typeof host.onUpdateProgress === 'function') host.onUpdateProgress(function (p) { inst.pct = p; if (curTab === 'updates' && !$('setOv').hidden) renderUpdates(); });
   $('updInstall').addEventListener('click', function () {
-    try { window.solitaireHost.installUpdate({ tag: upd.tag, url: upd.dl, name: upd.dlName }); CLOG.info('install update requested', upd.tag); } catch (e) { CLOG.error('install update failed', String(e)); }
+    if (!canInstall || !upd || !upd.dl || inst.state === 'downloading') return;
+    inst = { state: 'downloading', pct: 0, msg: '' }; renderUpdates();
+    CLOG.info('install update', { tag: upd.tag, size: upd.size });
+    var tag = upd.tag;
+    host.installUpdate({ tag: tag, url: upd.dl, size: upd.size, sha256: upd.sha, name: upd.dlName }).then(function () {
+      inst = { state: 'ready', pct: 1, msg: '' }; CLOG.info('update installed', tag); renderUpdates();
+    }, function (e) {
+      var m = String(e && e.message || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, '');
+      inst = { state: 'error', pct: 0, msg: 'The update could not be installed: ' + m }; CLOG.error('update install failed', m); renderUpdates();
+    });
   });
+  $('updRestart').addEventListener('click', function () { CLOG.info('restart for update'); CLOG.flush(); try { host.restart(); } catch (e) { CLOG.error('restart failed', String(e)); } });
+  var toastT = 0;
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 8000); }
+  $('toast').addEventListener('click', function () { $('toast').hidden = true; openSettings('updates'); });
   $('updGet').addEventListener('click', function () { CLOG.info('update download opened', upd && upd.tag); });
   if (upd && !upd.err && upd.tag) upd.newer = newerThan(upd.tag, CLOG.version);   /* re-evaluate after the app itself changed */
   dot();

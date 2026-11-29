@@ -2,6 +2,7 @@
 const { app, BrowserWindow, Menu, shell, ipcMain, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const updater = require('./updater');
 
 /* AppImages run without the setuid chrome-sandbox helper, so Chromium's sandbox must be off on Linux. */
 if (process.platform === 'linux') app.commandLine.appendSwitch('no-sandbox');
@@ -31,6 +32,20 @@ ipcMain.handle('host:saveLog', async (e, name, text) => {
   if (r.canceled || !r.filePath) return null;
   fs.writeFileSync(r.filePath, String(text), 'utf8');
   return r.filePath;
+});
+ipcMain.handle('host:install', async (e, info) => {
+  const log = (m) => { if (liveLog) fs.appendFile(liveLog, 'updater: ' + m + '\n', () => {}); };
+  try {
+    await updater.install(info, (p) => { if (!e.sender.isDestroyed()) e.sender.send('host:updateProgress', p); });
+    log('installed ' + (info && info.tag));
+    return true;
+  } catch (err) { log('install failed: ' + err.message); throw new Error(err.message); }
+});
+ipcMain.on('host:restart', () => {
+  const target = updater.appImagePath();
+  if (!target) return;
+  app.relaunch({ execPath: target });
+  app.exit(0);
 });
 ipcMain.handle('host:logDir', () => logDir());
 ipcMain.on('host:openLogDir', () => { shell.openPath(logDir()); });

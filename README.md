@@ -22,15 +22,23 @@ Edit files in `src/`, bump `VERSION`, rebuild. `index.html` is committed so it c
 node tests/test_games.js     # plays every game with a bot, checks card conservation
 node tests/c8rules.js        # Crazy Eights rule fuzz
 node tests/gfrules.js        # Go Fish rule fuzz
-node tests/ui_set.js         # settings, updater (mocked GitHub), logs  (needs Playwright)
+node tests/ui_set.js         # settings, update check (mocked GitHub), logs  (needs Playwright)
+node tests/ui_update_install.js  # in-app install flow with a mock desktop host
+node tests/updater_node.js   # AppImage swap safety checks (size, checksum, ELF)
 ```
 
 ## Updates
 
-Settings → Updates reads the newest **GitHub Release** of `Sunset-Soda/Deckhouse` (change it in
-`build.py` or in the app under *Update source*). It prefers an asset ending in `.AppImage`, shows the release
-notes and a download link. It never downloads or installs by itself. To ship an update: bump `VERSION`,
-rebuild, publish a release whose tag is the new version (e.g. `v1.1.0`) and attach the AppImage.
+Settings → Updates checks the newest **GitHub Release** of `Sunset-Soda/Deckhouse` (once when the app opens,
+which can be turned off). When one is newer, a notice appears and the gear shows a dot.
+
+- **AppImage:** *Install* downloads the new AppImage and swaps it in place of the running one. The file is only
+  used if it is the right size, matches GitHub's checksum and is really a program; otherwise nothing changes.
+  Then *Restart now* starts the new version.
+- **Anywhere else** (web page, `npm start`): a link to the download / release page.
+
+To ship an update: edit `VERSION`, commit, push to `main`. The workflow builds the AppImage and publishes the
+release `v<version>`.
 
 ## Logs
 
@@ -68,6 +76,6 @@ The shell exposes `window.solitaireHost` (see `electron/preload.js`). The page u
 | `info` | object with extra environment details, written to every log |
 | `log(line)` | receives every log line, mirrored to a file on disk |
 | `saveLog(name, text)` | called by the Logs tab instead of a browser download |
-| `installUpdate({tag,url,name})` | optional; if present an *Install update* button appears |
+| `installUpdate({tag,url,size,sha256,name})`, `onUpdateProgress(cb)`, `restart()` | in-place update; `info.canInstall` must be true for the *Install* button to show |
 
 None of these are required; without them the app runs as a plain web page.

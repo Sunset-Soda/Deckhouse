@@ -115,6 +115,8 @@
   });
 
   /* ---------- updates ---------- */
+  var host = window.solitaireHost, canInstall = !!(host && host.info && host.info.canInstall && typeof host.installUpdate === 'function');
+  var inst = { state: 'idle', pct: 0, msg: '' };   /* install progress: idle, downloading, ready, error */
   var upd = null;   /* last result: {t, tag, name, body, url, dl, dlName, size, newer, err} */
   try { upd = JSON.parse(load('sol-upd-last') || 'null'); } catch (e) { upd = null; }
   function repo() { return (load('sol-upd-repo') || REPO_DEF).trim(); }
@@ -134,16 +136,29 @@
     $('updCur').textContent = 'v' + CLOG.version;
     $('updAuto').checked = load('sol-upd-auto') !== '0';
     $('updRepo').value = repo();
-    var s = $('updStatus'), get = $('updGet'), inst = $('updInstall');
-    get.hidden = true; inst.hidden = true; $('updNotesBox').hidden = true; $('updNewBox').hidden = true;
+    var s = $('updStatus'), get = $('updGet'), ib = $('updInstall');
+    get.hidden = true; ib.hidden = true; $('updRestart').hidden = true; $('updBar').hidden = true; $('updCheck').disabled = inst.state === 'downloading';
+    $('updNotesBox').hidden = true; $('updNewBox').hidden = true;
     if (!upd) { s.textContent = 'Not checked yet.'; return; }
     if (upd.err) { s.textContent = upd.err + (upd.t ? ' (tried ' + ago(upd.t) + ')' : ''); return; }
     $('updNewBox').hidden = false; $('updNew').textContent = upd.tag;
     if (upd.newer) {
       s.textContent = 'A new version is ready: ' + upd.tag + (upd.name && upd.name !== upd.tag ? ' — ' + upd.name : '') + '. Checked ' + ago(upd.t) + '.';
-      get.hidden = false; get.href = upd.dl || upd.url;
-      get.textContent = upd.dlName ? 'Download ' + upd.dlName + (upd.size ? ' (' + mb(upd.size) + ')' : '') : 'Open release page';
-      if (window.solitaireHost && typeof window.solitaireHost.installUpdate === 'function' && upd.dl) inst.hidden = false;
+      if (canInstall && upd.dl) {
+        if (inst.state === 'downloading') {
+          s.textContent = 'Downloading ' + upd.tag + '… ' + Math.round(inst.pct * 100) + '%';
+          $('updBar').hidden = false; $('updBarFill').style.width = Math.round(inst.pct * 100) + '%'; $('updBar').setAttribute('aria-valuenow', Math.round(inst.pct * 100));
+        } else if (inst.state === 'ready') {
+          s.textContent = 'Deckhouse ' + upd.tag + ' is installed. Restart to start using it.'; $('updRestart').hidden = false;
+        } else {
+          if (inst.state === 'error') s.textContent = inst.msg;
+          ib.hidden = false; ib.textContent = 'Install ' + upd.tag + (upd.size ? ' (' + mb(upd.size) + ')' : '');
+          get.hidden = false; get.href = upd.url || upd.dl; get.textContent = 'Release page';
+        }
+      } else {
+        get.hidden = false; get.href = upd.dl || upd.url;
+        get.textContent = upd.dlName ? 'Download ' + upd.dlName + (upd.size ? ' (' + mb(upd.size) + ')' : '') : 'Open release page';
+      }
     } else s.textContent = 'You are up to date. Checked ' + ago(upd.t) + '.';
     if (upd.body) { $('updNotesBox').hidden = false; $('updNotes').textContent = upd.body; }
   }
@@ -163,7 +178,7 @@
         if (!res.ok) return { t: Date.now(), err: 'GitHub answered with an error (' + res.status + ').' };
         return res.json().then(function (j) {
           var a = (j.assets || []), pick = a.filter(function (x) { return /\.AppImage$/i.test(x.name); })[0] || null;
-          return { t: Date.now(), tag: j.tag_name || j.name || '?', name: j.name || '', body: String(j.body || '').slice(0, 4000), url: j.html_url || '', dl: pick ? pick.browser_download_url : '', dlName: pick ? pick.name : '', size: pick ? pick.size : 0, newer: newerThan(j.tag_name || j.name, CLOG.version) };
+          return { t: Date.now(), tag: j.tag_name || j.name || '?', name: j.name || '', body: String(j.body || '').slice(0, 4000), url: j.html_url || '', dl: pick ? pick.browser_download_url : '', dlName: pick ? pick.name : '', size: pick ? pick.size : 0, sha: pick && /^sha256:/.test(pick.digest || '') ? pick.digest.slice(7) : '', newer: newerThan(j.tag_name || j.name, CLOG.version) };
         });
       })
       .catch(function (e) {
@@ -174,6 +189,7 @@
         if (!res.err) store('sol-upd-last', JSON.stringify(res));
         CLOG.info('update result', res.err ? { error: res.err } : { latest: res.tag, newer: res.newer, asset: res.dlName });
         dot(); btn.disabled = false;
+        if (silent && res.newer && !res.err && load('sol-upd-told') !== res.tag) { store('sol-upd-told', res.tag); toast('Deckhouse ' + res.tag + ' is available. Settings \u203a Updates has it.'); }
         if (!silent || curTab === 'updates' && !$('setOv').hidden) renderUpdates();
         store('sol-upd-time', String(Date.now()));
       });
@@ -182,9 +198,23 @@
   $('updAuto').addEventListener('change', function (e) { store('sol-upd-auto', e.target.checked ? '1' : '0'); CLOG.info('auto update check', e.target.checked); });
   $('updRepoSave').addEventListener('click', function () { var v = $('updRepo').value.trim(); store('sol-upd-repo', v); upd = null; try { localStorage.removeItem('sol-upd-last'); } catch (e) {} CLOG.info('update source', v); dot(); renderUpdates(); });
   $('updRepoReset').addEventListener('click', function () { try { localStorage.removeItem('sol-upd-repo'); localStorage.removeItem('sol-upd-last'); } catch (e) {} upd = null; dot(); renderUpdates(); });
+  if (canInstall && typeof host.onUpdateProgress === 'function') host.onUpdateProgress(function (p) { inst.pct = p; if (curTab === 'updates' && !$('setOv').hidden) renderUpdates(); });
   $('updInstall').addEventListener('click', function () {
-    try { window.solitaireHost.installUpdate({ tag: upd.tag, url: upd.dl, name: upd.dlName }); CLOG.info('install update requested', upd.tag); } catch (e) { CLOG.error('install update failed', String(e)); }
+    if (!canInstall || !upd || !upd.dl || inst.state === 'downloading') return;
+    inst = { state: 'downloading', pct: 0, msg: '' }; renderUpdates();
+    CLOG.info('install update', { tag: upd.tag, size: upd.size });
+    var tag = upd.tag;
+    host.installUpdate({ tag: tag, url: upd.dl, size: upd.size, sha256: upd.sha, name: upd.dlName }).then(function () {
+      inst = { state: 'ready', pct: 1, msg: '' }; CLOG.info('update installed', tag); renderUpdates();
+    }, function (e) {
+      var m = String(e && e.message || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, '');
+      inst = { state: 'error', pct: 0, msg: 'The update could not be installed: ' + m }; CLOG.error('update install failed', m); renderUpdates();
+    });
   });
+  $('updRestart').addEventListener('click', function () { CLOG.info('restart for update'); CLOG.flush(); try { host.restart(); } catch (e) { CLOG.error('restart failed', String(e)); } });
+  var toastT = 0;
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 8000); }
+  $('toast').addEventListener('click', function () { $('toast').hidden = true; openSettings('updates'); });
   $('updGet').addEventListener('click', function () { CLOG.info('update download opened', upd && upd.tag); });
   if (upd && !upd.err && upd.tag) upd.newer = newerThan(upd.tag, CLOG.version);   /* re-evaluate after the app itself changed */
   dot();
