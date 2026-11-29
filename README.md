@@ -41,12 +41,9 @@ IndexedDB and keeps the last 10. Settings → Logs lets you download or copy any
 
 The desktop app is a thin [Electron](https://www.electronjs.org/) shell (`electron/`) around `index.html`.
 
-**Easiest: let GitHub build it.** Push a tag and the *Build AppImage* workflow builds it and attaches
-`Deckhouse-<version>-x64.AppImage` to the release (the tag, minus the `v`, becomes the app version):
-
-```
-git tag v1.0.0 && git push origin v1.0.0
-```
+**Easiest: let GitHub build it.** The *Build AppImage* workflow runs whenever `VERSION` changes on `main`.
+It builds `Deckhouse-<version>-x64.AppImage`, creates the release `v<version>` and attaches the file.
+To release: edit `VERSION`, commit, push. (Pushing a `v*` tag works too.)
 
 It also runs by hand from the Actions tab (*Run workflow*); the AppImage is then a downloadable build artifact.
 
