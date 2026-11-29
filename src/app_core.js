@@ -115,11 +115,46 @@
       bar.appendChild(b);
     });
   }
+  var MC = /^([*~]?)(10|[2-9AJQK])([\u2660\u2665\u2666\u2663])(.*)$/;
+  function miniCard(tok, extra) {
+    var m = MC.exec(tok); if (!m) return null;
+    var c = document.createElement('span'), red = m[3] === '\u2665' || m[3] === '\u2666';
+    c.className = 'mc' + (red ? ' red' : '') + (m[1] === '*' ? ' hi' : '') + (m[1] === '~' ? ' dim' : '');
+    c.textContent = m[2] + m[3]; c.setAttribute('aria-label', m[2] + ' of ' + { '\u2660': 'spades', '\u2665': 'hearts', '\u2666': 'diamonds', '\u2663': 'clubs' }[m[3]]);
+    return { el: c, note: m[4].trim() };
+  }
+  function renderHowEx(scenes) {
+    var box = $('howEx'); box.textContent = ''; $('howExBox').hidden = !scenes.length;
+    scenes.forEach(function (sc, i) {
+      var d = document.createElement('div'); d.className = 'exscene';
+      var p = document.createElement('p'); p.className = 'exsay'; p.textContent = (scenes.length > 1 ? (i + 1) + '. ' : '') + sc.say; d.appendChild(p);
+      (sc.rows || []).forEach(function (r) {
+        var row = document.createElement('div'); row.className = 'exrow';
+        if (r.label) { var l = document.createElement('span'); l.className = 'exlab'; l.textContent = r.label; row.appendChild(l); }
+        r.cards.forEach(function (t) {
+          var parts = t.split('/'), first = miniCard(parts[0]);
+          if (!first) { var x = document.createElement('span'); x.className = 'mtx'; x.textContent = t; row.appendChild(x); return; }
+          if (parts.length > 1) {
+            var st = document.createElement('span'); st.className = 'mpile'; st.style.setProperty('--n', parts.length);
+            parts.slice().reverse().forEach(function (q, k) { var mc = miniCard(q); if (mc) { mc.el.style.setProperty('--k', k); st.appendChild(mc.el); } });
+            row.appendChild(st);
+          } else {
+            row.appendChild(first.el);
+            if (first.note) { var n = document.createElement('span'); n.className = 'mtx small'; n.textContent = first.note; row.appendChild(n); }
+          }
+        });
+        d.appendChild(row);
+      });
+      box.appendChild(d);
+    });
+  }
   function openHow() {
     var h = game.how; if (!h) return;
     clearTimeout(aiTimer);
     $('howTitle').textContent = 'How to play ' + game.title;
+    $('howIdea').textContent = h.idea || ''; $('howIdea').hidden = !h.idea;
     $('howGoal').textContent = 'Goal: ' + h.goal;
+    renderHowEx(h.example || []);
     [['howList', h.play], ['howTips', h.tips || []]].forEach(function (pair) {
       var ul = $(pair[0]); ul.textContent = '';
       pair[1].forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });

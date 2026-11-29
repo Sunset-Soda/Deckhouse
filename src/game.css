@@ -257,3 +257,19 @@ a.btn { text-decoration: none; }
 .bar { height: 10px; border-radius: 999px; background: var(--accent-soft); overflow: hidden; border: 1.5px solid var(--line); }
 .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.2s linear; }
 .toast { position: fixed; z-index: 60; left: 50%; bottom: max(18px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); max-width: min(92vw, 30rem); padding: 12px 18px; border-radius: var(--r-btn); background: var(--btn-bg); color: var(--btn-fg); border: var(--card-bw) solid var(--btn-edge); font: 600 0.95rem var(--font-ui); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3); cursor: pointer; text-align: center; }
+
+/* how to play: idea callout and worked examples */
+.howsheet .howidea { margin: 4px 0 8px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--ink); font: 600 1rem/1.5 var(--font-ui); }
+.howex { display: grid; gap: 14px; }
+.exscene { display: grid; gap: 8px; padding: 12px; border: 1.5px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--surface) 92%, var(--accent-soft)); }
+.exsay { margin: 0; color: var(--ink); font-size: 0.95rem; line-height: 1.45; }
+.exrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; }
+.exlab { flex: 0 0 auto; min-width: 5.5rem; font: 600 0.72rem var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+.mc { display: inline-grid; place-items: center; width: 2.9rem; height: 3.9rem; border-radius: calc(var(--r-card, 8px) * 0.7); background: #fffdf8; color: #1d1b24; border: 1.5px solid #cfc8d6; font: 700 1.05rem var(--font-ui); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18); box-sizing: border-box; }
+.mc.red { color: #d11f3b; }
+.mc.hi { outline: 3px solid var(--accent); outline-offset: 1px; }
+.mc.dim { opacity: 0.45; }
+.mpile { position: relative; display: inline-block; width: 2.9rem; height: calc(3.9rem + (var(--n) - 1) * 0.9rem); }
+.mpile .mc { position: absolute; left: 0; top: calc((var(--n) - 1 - var(--k)) * 0.9rem); }
+.mtx { color: var(--ink); font-weight: 700; font-size: 1.1rem; }
+.mtx.small { font-size: 0.85rem; font-weight: 600; color: var(--ink-2); margin-left: -4px; }

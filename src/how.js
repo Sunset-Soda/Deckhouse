@@ -1,149 +1,220 @@
-/* ===== How to play: shown from the "How to play" button, one entry per game ===== */
+/* ===== How to play: shown from the "How to play" button, one entry per game =====
+ * idea:    the whole game in one plain sentence
+ * goal:    how you win
+ * play:    short numbered steps
+ * example: worked pictures. Each scene is { say, rows: [{ label?, cards: [...] }] }.
+ *          Card tokens: '6♠' a card, '*6♠' highlighted, '~6♠' faded, '6♠/9♠' a pile (6♠ on top of 9♠), '→' an arrow.
+ * tips:    a few pointers */
 (function () {
   var HOW = {
     klondike: {
-      goal: 'Build all four suits up from Ace to King on the foundation piles at the top right.',
+      idea: 'Move cards between columns to uncover the hidden ones, then send every card up to the four piles at the top right, Ace first.',
+      goal: 'Get all 52 cards onto the four foundation piles, one pile per suit, Ace up to King.',
       play: [
-        'The seven columns hold hidden cards (face down) and a face-up card on top. Build columns down in alternating colours, for example a red 6 on a black 7.',
-        'You can move a card, or a whole run of face-up cards, onto another column. Moving a card off a hidden one turns it over.',
-        'Only a King (with anything on it) can go into an empty column.',
-        'Click the stock to turn over cards onto the waste pile (1 or 3 at a time, your choice in the options). When the stock runs out, click it again to flip the waste back over.',
-        'Drag cards, or click a card and then where it goes. Double-click a card to send it to its best spot, usually the foundation.'
+        'The seven columns start with face-down cards and one face-up card on top.',
+        'Stack cards on a column going DOWN in number and switching colour: a red 6 goes on a black 7.',
+        'You can move one card or a whole stack of face-up cards. When you move the last face-up card off a column, the card under it flips over.',
+        'Only a King can go into an empty column.',
+        'Click the stock (top left) to turn over a card. Cards you can use are on the pile next to it.',
+        'Aces go to the foundation first. Then 2, 3, 4… of the same suit on top of them.'
       ],
-      tips: ['Turn over hidden cards whenever you can.', 'Do not empty a column unless a King is ready to fill it.', 'Aces and 2s can go up right away, but keep mid-rank cards on the table if they might be needed to build on.']
+      example: [
+        { say: 'The red 6 can go onto the black 7 (one number lower, different colour).', rows: [{ cards: ['7♣', '←', '*6♦'] }] },
+        { say: 'It cannot go onto the black 5 (wrong number) or the red 7 (same colour).', rows: [{ cards: ['~5♠', '✗', '6♦', '✗', '~7♥'] }] }
+      ],
+      tips: ['Turn over hidden cards whenever you can.', 'Do not empty a column unless a King is ready to fill it.', 'Press H for a hint.']
     },
     freecell: {
-      goal: 'Move every card to the four foundation piles, building each suit from Ace to King.',
+      idea: 'Everything is face up. Use the four free cells as parking spots while you rearrange the columns, then send cards up to the foundations.',
+      goal: 'Get all 52 cards onto the four foundation piles, Ace up to King, one pile per suit.',
       play: [
-        'All 52 cards are face up in eight columns. Build columns down in alternating colours.',
-        'The four free cells at the top left each hold one card. Use them as temporary parking.',
-        'You can move several cards at once as a run, but only as many as your empty free cells and empty columns allow.',
+        'Stack cards on a column going DOWN in number and switching colour: a red 6 goes on a black 7.',
+        'The four free cells (top left) each hold one card. Put a card there to get it out of the way, take it back out when you can place it.',
+        'You can move a few cards at once. The more free cells and empty columns you have, the longer the stack you can move.',
         'Any card can go into an empty column.',
-        'Drag, or click a card then where it goes. Double-click sends a card to the foundation, a column or a free cell.'
+        'Aces and then 2, 3, 4… of the same suit go up to the foundations (top right).'
       ],
-      tips: ['Try not to fill the free cells early.', 'Empty a column to give yourself room to manoeuvre.', 'Look for the Aces and 2s buried in the columns first.']
+      example: [
+        { say: 'You need the 4♥ that sits under the K♠. Park the K♠ in a free cell, then the 4♥ is free to move.', rows: [{ label: 'Column', cards: ['4♥/K♠'] }, { label: 'Free cell', cards: ['*K♠'] }] }
+      ],
+      tips: ['Try not to fill the free cells early.', 'Empty a column to give yourself room.', 'Dig out the Aces and 2s first.']
     },
     spider: {
-      goal: 'Clear all the cards by building complete runs from King down to Ace in one suit. Each finished run leaves the table.',
+      idea: 'Build full King-to-Ace runs of a single suit. Each finished run disappears. Clear them all.',
+      goal: 'Remove all eight complete runs (King down to Ace, all one suit).',
       play: [
-        'Build columns down in rank, any suit: a 6 can go on a 7 of any suit.',
-        'You can only move a run if all its cards are the same suit and in order.',
-        'When you are stuck, click the stock to deal one new card onto every column. Every column needs at least one card first.',
-        'An empty column takes any card or run.',
-        'Choose 1, 2 or 4 suits in the options. One suit is the easiest, four suits is very hard.'
+        'Stack cards on a column going DOWN in number, any suit: a 6 can go on any 7.',
+        'But you can only pick up a stack if it is all the same suit and in order. Mixed stacks are stuck together.',
+        'When you complete King, Queen… down to Ace in one suit, that run leaves the table by itself.',
+        'Stuck? Click the stock to deal one new card onto every column. Every column must have at least one card first.',
+        'Any card or run can go into an empty column.'
       ],
-      tips: ['Aim to make same-suit runs so you can move them.', 'Try to empty a column early, and save the stock for when you have no other moves.']
+      example: [
+        { say: 'The 6♥ can go on the 7♠ (one number lower, suit does not matter). Here a same-suit stack (6♥ with the 5♥ on it) moves as one piece.', rows: [{ cards: ['7♠', '←', '*5♥/6♥'] }] }
+      ],
+      tips: ['Aim for same-suit runs so you can move them later.', 'Empty a column early. Use the stock only when you have no other move.', 'One suit in the options is the easy mode.']
     },
     yukon: {
-      goal: 'Build all four suits up from Ace to King on the foundation piles.',
+      idea: 'Like Klondike, but there is no stock and you can move any face-up card together with everything on top of it.',
+      goal: 'Get all 52 cards onto the four foundation piles, one pile per suit, Ace up to King.',
       play: [
-        'All cards are dealt: seven columns with hidden cards under a row of face-up ones. There is no stock.',
-        'Build columns down in alternating colours.',
-        'The twist: you can move any face-up card, together with every card on top of it, even if they are not in order.',
-        'Only a King (with its cards) can go into an empty column.',
-        'Drag, or click a card then where it goes. Double-click sends a card to the foundation.'
+        'All the cards are dealt out. Some are face down; flip them by moving the face-up cards off them.',
+        'Stack cards on a column going DOWN in number and switching colour: a red 6 goes on a black 7.',
+        'The twist: pick up any face-up card and the whole pile on top of it moves with it, in any order. Only the bottom card of the group has to fit.',
+        'Only a King (with whatever is on it) can go into an empty column.',
+        'Aces go up first, then 2, 3, 4… of the same suit.'
       ],
-      tips: ['Flip hidden cards over as early as possible.', 'Moving a card with a messy pile on top is fine, just be sure you can put it back.']
+      example: [
+        { say: 'You want to put the red 6♦ onto the black 7♣. Move the 6♦ and the two cards sitting on it. Only the 6♦ needs to fit.', rows: [{ cards: ['7♣', '←', '*6♦', '9♠', '2♥'] }] }
+      ],
+      tips: ['Flip hidden cards over as early as you can.', 'Moving a messy pile is fine, just make sure you can sort it out later.']
     },
     golf: {
-      goal: 'Clear all seven columns by moving their bottom cards onto the waste pile.',
+      idea: 'Play the bottom card of any column onto the pile if it is one higher or one lower than the pile’s top card. Clear all the columns.',
+      goal: 'Remove every card from the seven columns.',
       play: [
-        'Only the bottom (uncovered) card of each column can be played.',
-        'Play a card that is exactly one rank higher or lower than the top card of the waste pile. Suit does not matter.',
-        'Ranks do not wrap around: a King only connects to a Queen, and an Ace only connects to a 2.',
-        'When nothing fits, click the stock to turn over a new card onto the waste pile.',
-        'The game ends when you clear the columns, or when the stock is empty and no card fits.'
+        'Look at the top card of the pile at the bottom. This is the card you must match.',
+        'You can play a column’s bottom card (the one with nothing below it) if it is one number higher or one number lower. Suit does not matter.',
+        'The card you played becomes the new top card. Keep going as long as something fits.',
+        'Numbers do not wrap: a King only goes with a Queen, and an Ace only goes with a 2.',
+        'When nothing fits, click the stock to turn over a new card onto the pile.'
       ],
-      tips: ['Look for long chains before you draw. A run like 5, 4, 3, 4, 5 clears many cards in one go.', 'Keep an eye on which column hides the cards you need.']
+      example: [
+        { say: 'The pile shows 7♣. The 6♦ and the 8♥ are one lower and one higher, so either can be played. The K♠ cannot.', rows: [{ label: 'Pile', cards: ['7♣'] }, { label: 'Bottom cards', cards: ['*6♦', '*8♥', '~K♠', '~3♣'] }] },
+        { say: 'Play the 8♥. Now the pile shows 8♥, so a 9 or a 7 fits next. A chain like 6, 7, 8, 7, 6 clears lots of cards in one go.', rows: [{ label: 'Pile', cards: ['*8♥'] }] }
+      ],
+      tips: ['Look for long chains before you draw from the stock.', 'Watch which column hides the cards you need.']
     },
     pyramid: {
-      goal: 'Clear the whole pyramid by removing cards in pairs that add up to 13.',
+      idea: 'Remove cards in pairs that add up to 13. Clear the whole pyramid.',
+      goal: 'Remove all the cards in the pyramid.',
       play: [
-        'A card is free when no other card overlaps it. Only free cards can be used.',
-        'Click two free cards that add up to 13: Ace = 1, Jack = 11, Queen = 12. For example 6 and 7, or Queen and Ace.',
-        'A King is worth 13, so click it on its own to remove it.',
-        'Click the stock to turn a card onto the waste pile. The top waste card can be paired with a free pyramid card.',
+        'A card is “free” when no other card is lying over it. You can only use free cards.',
+        'Click two free cards that add up to 13 to remove them. Ace = 1, Jack = 11, Queen = 12.',
+        'A King is worth 13 by itself, so click it alone to remove it.',
+        'Click the stock to turn a card onto the waste pile. The top waste card counts as a free card too.',
         'You can turn the waste back into the stock twice.'
       ],
-      tips: ['Free the cards at the bottom of the pyramid that block the most others.', 'Hold off on pairing cards if a better pair is hiding underneath.']
+      example: [
+        { say: 'These pairs add up to 13, so each pair can be removed:', rows: [{ cards: ['*6♣', '+', '*7♦', '=', '13'] }, { cards: ['*Q♠', '+', '*A♥', '=', '13'] }, { cards: ['*K♦', '=', '13', '(alone)'] }] }
+      ],
+      tips: ['Free the cards that block the most others first.', 'Hold off on a pair if a better match is hiding underneath.']
     },
     tripeaks: {
-      goal: 'Clear all three peaks. Aim to make long runs without drawing.',
+      idea: 'Play any free card that is one higher or one lower than the pile’s top card. Clear all three peaks.',
+      goal: 'Remove every card from the three peaks.',
       play: [
-        'The cards at the bottom of the peaks are face up. Covered cards turn over when the cards on top of them are gone.',
-        'Click a free card that is one rank above or below the card on the waste pile. Suit does not matter, and Ace connects to King both ways.',
-        'When nothing fits, click the stock to turn a new card onto the waste pile.',
-        'Clear the peaks to win, or run out of stock with no move left to lose.'
+        'Cards at the bottom of the peaks are face up. Others flip over once the cards covering them are gone.',
+        'Click a face-up, uncovered card that is one higher or one lower than the top card of the pile at the bottom. Suit does not matter.',
+        'Ace and King count as neighbours, so a King can go on an Ace and an Ace on a King.',
+        'Click the stock to turn a new card onto the pile when nothing fits.',
+        'You win when all the peaks are gone.'
       ],
-      tips: ['Check the whole board for a long chain before you play the first card.', 'Uncover the cards that unlock the most hidden cards first.']
+      example: [
+        { say: 'The pile shows 5♣. The 6♦ (one higher) and the 4♠ (one lower) both fit. The J♣ does not.', rows: [{ label: 'Pile', cards: ['5♣'] }, { label: 'Free cards', cards: ['*6♦', '*4♠', '~J♣'] }] }
+      ],
+      tips: ['Look across the whole board for a long chain before you play.', 'Uncover the cards that free the most hidden ones first.']
     },
     accordion: {
-      goal: 'Squeeze all 52 cards into a single pile.',
+      idea: 'Pick up one pile and drop it on top of an earlier pile. You can only move LEFT, and only onto a pile that matches. Keep going until everything is one pile.',
+      goal: 'End with all 52 cards in a single pile.',
       play: [
-        'The cards start in a row of 52 piles (shown wrapping across the table). Only the top card of each pile matters.',
-        'Move a pile onto the pile directly to its left, or the pile three places to its left, if the top cards match in suit or in rank.',
-        'The whole pile moves, and the row closes up behind it.',
-        'Click a card to move it. If both moves are possible, a box asks which one you want.',
-        'You lose when there are two or more piles left and no moves.'
+        'The cards start in a long row of single-card piles (it wraps onto several lines).',
+        'Only the top card of a pile counts. For a single card, that is the card you see.',
+        'Pick a pile. It can go onto the pile right next to it on the left, or onto the pile three places to the left. Not two, not four: only one or three.',
+        'It can only go there if the top cards match: the same suit (both hearts, say) or the same number (both 6s).',
+        'The whole pile moves, and the row closes up. The moved card is now the one on top.',
+        'If both moves are possible you get to choose. If no pile can move and there is more than one left, the game is lost.'
       ],
-      tips: ['Before moving, think about what the new top card will match next.', 'Jumping over two piles often keeps more options open than moving one place.']
+      example: [
+        { say: 'Here are five piles. We will try to move the last one, the 6♠.', rows: [{ cards: ['4♥', '9♠', '6♥', '2♣', '*6♠'] }] },
+        { say: 'One place left is the 2♣: different suit and number, so no. Three places left is the 9♠: both spades, so yes!', rows: [{ cards: ['4♥', '*9♠', '6♥', '~2♣', '*6♠'] }] },
+        { say: 'The 6♠ jumps three places left onto the 9♠. The row closes up. The pile now shows a 6♠ on top.', rows: [{ cards: ['4♥', '*6♠/9♠', '6♥', '2♣'] }] },
+        { say: 'Now the 6♥ is right next to the 6♠ pile. Both are 6s, so it can move one place left.', rows: [{ cards: ['4♥', '*6♠/9♠', '*6♥', '2♣'] }] },
+        { say: 'The row is shorter again. Keep matching the card on top of each pile with the one to its left, or three to its left.', rows: [{ cards: ['4♥', '6♥/6♠/9♠', '2♣'] }] }
+      ],
+      tips: ['Before you move, think about which card will be on top afterwards and what it can match.', 'Jumping three places can keep more options open than moving one place.', 'Press H for a hint. It shows which pile to move and where.']
     },
     crazy8: {
+      idea: 'Match the top card of the pile by suit or number and get rid of all your cards before anyone else does. Eights are wild.',
       goal: 'Be the first to play all your cards.',
       play: [
-        'On your turn play a card that matches the top card of the discard pile by suit or by rank.',
-        'An 8 is wild: play it any time and name the suit that the next player must follow.',
-        'If you cannot play, click the stock to draw. With the default rules you keep drawing until you can play.',
-        'House rules add action cards. By default a 2 makes the next player draw two, an Ace reverses direction, a Queen skips a player, and a card matching the top card exactly can be played out of turn (jump-in).',
-        'When you are about to play your second-to-last card you must call Last card! with the big button (or L) first, or you draw two. The gear button (Settings, House rules tab) lists exactly what is switched on, and lets you change the rules before your first move or after a game ends.'
+        'On your turn, play a card that matches the top card by suit (both hearts) or by number (both 7s).',
+        'An 8 can be played on anything. You then name the suit the next player has to match.',
+        'Can’t play? Click the stock to draw. With the default rules you keep drawing until you get a card you can play.',
+        'House rules add action cards (see the gear button, House rules). By default: a 2 makes the next player draw two, an Ace reverses direction, a Queen skips the next player, and an identical card can be played out of turn (jump-in).',
+        'When you are about to play your second-to-last card, press the big Last card! button (or L) first, or you draw two.'
       ],
-      tips: ['Save your 8s for when you are stuck.', 'Play the suit you hold most of when choosing a new suit.', 'Watch the bots\' card counts and use skips and draw cards on the one closest to going out.']
+      example: [
+        { say: 'The top card is 7♥. You hold these cards. Highlighted ones can be played; the 3♣ cannot.', rows: [{ label: 'Top card', cards: ['7♥'] }, { label: 'Your hand', cards: ['*7♣', '*K♥', '*8♠', '~3♣'] }] },
+        { say: '7♣ matches the number. K♥ matches the suit. 8♠ is wild: play it and choose any suit.', rows: [] }
+      ],
+      tips: ['Save your 8s for when you are stuck.', 'When you choose a suit, pick the one you hold most of.', 'Use skips and draw cards on the bot with the fewest cards left.']
     },
     gofish: {
-      goal: 'Collect the most books. A book is all four cards of one rank (two with the Pairs rule).',
+      idea: 'Ask other players for a number you hold. If they have it, you take their cards. Collect four of a kind to make a book.',
+      goal: 'Make the most books. A book is all four cards of one number.',
       play: [
-        'On your turn click one of your cards to ask another player for that rank. You must hold at least one card of that rank.',
-        'If they have any, they give you all of them and you ask again.',
-        'If they have none they say "Go fish" and you draw a card from the pool. If it is the rank you asked for you go again (with the default Lucky fish rule), otherwise the turn passes.',
-        'Complete a book and it is laid down in front of you automatically.',
-        'The game ends when all the books are made. The most books wins, and a tie counts as a win. The gear button (Settings, House rules tab) lets you turn house rules on and off before the first move.'
+        'On your turn, click one of your cards. That asks another player for that number. You can only ask for a number you already hold.',
+        'If they have any, they hand over all of them and you ask again.',
+        'If they have none, they say “Go fish” and you draw a card. If you draw the number you asked for, you go again. Otherwise it is the next player’s turn.',
+        'When you have all four cards of a number, the book is laid down for you.',
+        'The game ends when every book is made. Most books wins. The gear button (House rules) can change the rules before your first move.'
       ],
-      tips: ['Ask for the rank you hold most of.', 'If a player has just asked for a rank, they hold it, so ask them for it.']
+      example: [
+        { say: 'You hold two 9s. You ask Leo for 9s. Leo has one, so he gives you 9♦ and you now hold three 9s. You get to ask again.', rows: [{ label: 'Your hand', cards: ['*9♣', '*9♥', '5♠', '2♦'] }, { label: 'From Leo', cards: ['→', '*9♦'] }] }
+      ],
+      tips: ['Ask for the number you hold the most of.', 'If a player just asked for a number, they hold it. Ask them for it later.']
     },
     hearts: {
-      goal: 'Finish the hand with the fewest points. Each heart is worth 1 point and the Queen of Spades is worth 13.',
+      idea: 'Four players, 13 tricks. Every heart costs you 1 point and the Queen of Spades costs 13. Take as few points as you can.',
+      goal: 'Finish with the lowest score. Hearts are 1 point each, the Queen of Spades is 13.',
       play: [
-        'You play against three bots. Each of you has 13 cards. The player with the 2 of clubs leads it.',
-        'Each trick, everyone plays one card. You must follow the suit that was led if you can. The highest card of the led suit takes the trick and the cards in it (and their points) and leads next.',
-        'Hearts cannot be led until a heart has been played in an earlier trick. In the very first trick nobody can play a heart or the Queen of Spades unless they have no choice.',
-        'If you cannot follow suit you can play anything: it is the time to dump hearts or the Queen of Spades.',
-        'Shooting the moon: if one player takes all 26 points, that player scores 0 and everyone else scores 26.',
-        'The hand ends after 13 tricks. The lowest score wins, and a tie for lowest counts as a win.'
+        'Each player has 13 cards. Whoever holds the 2 of clubs starts.',
+        'A trick is one card from each player. You MUST play the same suit as the first card if you have one.',
+        'The highest card of that suit wins the trick. The winner takes the cards (and any points in them) and plays first in the next trick.',
+        'If you have none of the suit, you may play anything. This is your chance to dump hearts or the Queen of Spades on someone else.',
+        'Nobody can lead a heart until a heart has been played in an earlier trick. In the first trick no hearts or Queen of Spades unless you have no choice.',
+        'Shoot the moon: if one player wins all 26 points, they score 0 and everyone else scores 26.'
       ],
-      tips: ['Lead low cards and try to dodge the tricks that hold points.', 'Throw the Queen of Spades and high hearts on someone else when you are void in a suit.', 'Press H and the hint explains why it picks each card.']
+      example: [
+        { say: 'Someone leads a diamond. You hold diamonds, so you must play one. Your 3♦ is low, so someone else will probably win the trick.', rows: [{ label: 'Led', cards: ['9♦'] }, { label: 'Your hand', cards: ['*3♦', '~K♦', '~Q♠', '~7♥'] }] },
+        { say: 'If you had no diamonds you could throw the Q♠ on whoever takes the trick, and that costs them 13 points.', rows: [] }
+      ],
+      tips: ['Play low cards to avoid winning tricks with points in them.', 'When you cannot follow suit, throw the Queen of Spades and high hearts.', 'Press H and the hint tells you why it picks that card.']
     },
     gin: {
-      goal: 'Get your unmatched cards (deadwood) down to 10 points or less, then knock with a lower total than your opponent.',
+      idea: 'Draw a card, discard a card, and group your hand into sets and runs. When the cards left over are worth 10 or less, knock.',
+      goal: 'Knock with fewer leftover points than your opponent.',
       play: [
-        'Each of you has 10 cards. Melds are sets (three or four cards of the same rank) or runs (three or more in a row of the same suit, Ace low).',
-        'Every card not in a meld is deadwood: Ace = 1, face cards = 10, other cards at face value. Your melds are grouped on the left of your hand with your deadwood count above it.',
-        'On your turn draw one card, from the stock or the top of the discard pile, then discard one card. You may not discard the card you just took from the discard pile.',
-        'After a discard that leaves 10 or less deadwood you can knock to end the hand. Click the card to discard and choose Knock. With 0 deadwood you go gin.',
-        'If your deadwood is lower than your opponent\'s, you win. If theirs is equal or lower, you are undercut and they win. There are no lay-offs in this version.'
+        'You hold 10 cards. A set is three or four cards of the same number. A run is three or more cards in a row of the same suit, Ace low.',
+        'Cards that are not in a set or run are “deadwood” and count against you: Ace = 1, King, Queen and Jack = 10, other cards = their number.',
+        'On your turn draw one card (from the stock or the top of the discard pile), then discard one card. You cannot discard the card you just picked from the discard pile.',
+        'When your deadwood is 10 or less, click a card to discard and choose Knock. If it is 0, that is Gin.',
+        'The lower total wins. If your opponent’s total is the same or lower, they undercut you and win instead.'
       ],
-      tips: ['Keep cards that are close to a meld, such as two of a rank or two in a row.', 'Discard high unmatched cards early.']
+      example: [
+        { say: 'A set, a run and some leftover cards (deadwood):', rows: [{ label: 'Set', cards: ['7♠', '7♥', '7♦'] }, { label: 'Run', cards: ['4♣', '5♣', '6♣'] }, { label: 'Deadwood', cards: ['9♥ (9)', 'K♠ (10)'] }] },
+        { say: 'Those leftovers are worth 9 + 10 = 19. You need to get that down to 10 or less before you can knock. Discard the K♠ and you are at 9.', rows: [] }
+      ],
+      tips: ['Keep cards that are close to a set or run, like two of a number or two in a row.', 'Get rid of high leftover cards early.']
     },
     blackjack: {
-      goal: 'Get closer to 21 than the dealer without going over.',
+      idea: 'Get a hand worth closer to 21 than the dealer’s, without going over 21.',
+      goal: 'Beat the dealer’s hand without going over 21.',
       play: [
-        'Number cards count as their number, Jack, Queen and King count as 10, and an Ace counts as 11 or 1, whichever is better.',
-        'You and the dealer each get two cards. One of the dealer\'s cards is face down.',
-        'Hit takes another card. Stand keeps what you have. Double takes exactly one more card for twice the bet and is only allowed on your first two cards.',
-        'If you go over 21 you bust and lose. The dealer then reveals their card and must draw until reaching 17 or more.',
-        'A winning hand pays the bet. A two-card 21 (blackjack) pays 3 to 2. A tie is a push and the bet comes back.',
-        'Your chips carry over between hands. Pick the bet size in the options. If you run out you are topped up to 500.'
+        'Number cards are worth their number. Jack, Queen and King are worth 10. An Ace is worth 11 or 1, whichever helps you.',
+        'You and the dealer get two cards each. One of the dealer’s cards is face down.',
+        'Hit takes another card. Stand keeps what you have. Double takes exactly one more card for twice the bet, and only on your first two cards.',
+        'Go over 21 and you bust and lose. Then the dealer reveals their card and keeps drawing until they have 17 or more.',
+        'Win and you get your bet. A two-card 21 (blackjack) pays 3 to 2. A tie is a push and you get your bet back.',
+        'Your chips carry over. If you run out you are topped up to 500.'
       ],
-      tips: ['Press H for the basic-strategy move.', 'Hitting a hard 12 to 16 is risky; against a dealer 2 to 6 it is usually better to stand.']
+      example: [
+        { say: 'A♥ + 6♦: the Ace counts as 11, so you have 17. If you hit and a card would push you over 21, the Ace quietly counts as 1 instead.', rows: [{ label: 'You', cards: ['A♥', '6♦', '=', '17'] }, { label: 'Dealer', cards: ['10♣', '?'] }] },
+        { say: 'K♠ + 6♦ is a hard 16 (no Ace to bend). Another card could bust you. Press H and the hint tells you whether to hit or stand.', rows: [{ label: 'You', cards: ['K♠', '6♦', '=', '16'] }] }
+      ],
+      tips: ['Press H for the basic-strategy move.', 'Against a dealer showing 2 to 6, it is usually best to stand on 12 or more.']
     }
   };
   Object.keys(HOW).forEach(function (id) { if (GAMES[id]) GAMES[id].how = HOW[id]; });
