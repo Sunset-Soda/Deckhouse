@@ -324,7 +324,7 @@
   }
   GAMES.crazy8 = {
     id: 'crazy8', title: 'Crazy Eights', cols: 8, fitH: 4.7, noUndo: true, actionsOnTable: true,
-    tip: 'Click a card that matches the suit or rank of the top card. Eights are wild. Click the stock only when you cannot play. First to empty their hand wins. Open Rules to switch house rules on and off.',
+    tip: 'Click a card that matches the suit or rank of the top card. Eights are wild. Click the stock only when you cannot play. First to empty their hand wins. Open Settings (the gear) to switch house rules on and off.',
     option: { key: 'opp', label: 'Number of opponents', values: [{ v: 1, label: '1 bot' }, { v: 2, label: '2 bots' }, { v: 3, label: '3 bots' }], def: 2 },
     events: function (s) { return s.events || []; },
     rulesNote: 'Eights are always wild.', canEditRules: function (s) { return s.moves === 0 || s.winner >= 0; }, rules: clone(DEFAULTS), ruleDefs: DEFS, rulePresets: PRESETS, ruleDefaults: DEFAULTS, rulesKey: 'sol-rules-crazy8',

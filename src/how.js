@@ -95,7 +95,7 @@
         'An 8 is wild: play it any time and name the suit that the next player must follow.',
         'If you cannot play, click the stock to draw. With the default rules you keep drawing until you can play.',
         'House rules add action cards. By default a 2 makes the next player draw two, an Ace reverses direction, a Queen skips a player, and a card matching the top card exactly can be played out of turn (jump-in).',
-        'When you are about to play your second-to-last card you must call Last card! with the big button (or L) first, or you draw two. The Rules button lists exactly what is switched on, and lets you change the rules before your first move or after a game ends.'
+        'When you are about to play your second-to-last card you must call Last card! with the big button (or L) first, or you draw two. The gear button (Settings, House rules tab) lists exactly what is switched on, and lets you change the rules before your first move or after a game ends.'
       ],
       tips: ['Save your 8s for when you are stuck.', 'Play the suit you hold most of when choosing a new suit.', 'Watch the bots\' card counts and use skips and draw cards on the one closest to going out.']
     },
@@ -106,7 +106,7 @@
         'If they have any, they give you all of them and you ask again.',
         'If they have none they say "Go fish" and you draw a card from the pool. If it is the rank you asked for you go again (with the default Lucky fish rule), otherwise the turn passes.',
         'Complete a book and it is laid down in front of you automatically.',
-        'The game ends when all the books are made. The most books wins, and a tie counts as a win. The Rules button lets you turn house rules on and off before the first move.'
+        'The game ends when all the books are made. The most books wins, and a tie counts as a win. The gear button (Settings, House rules tab) lets you turn house rules on and off before the first move.'
       ],
       tips: ['Ask for the rank you hold most of.', 'If a player has just asked for a rank, they hold it, so ask them for it.']
     },

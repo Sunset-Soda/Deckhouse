@@ -42,8 +42,8 @@
   function geometry() {
     var W = table.clientWidth, cols = game.cols, vh = window.innerHeight;
     var gap = Math.max(4, Math.min(16, W * 0.014));
-    var cw = Math.floor(Math.min(122, (W - (cols - 1) * gap) / cols));
-    if (game.fitH) cw = Math.min(cw, Math.max(46, Math.floor(Math.max(300, vh - 330) / game.fitH * AR)));
+    var cw = Math.floor(Math.min(game.fitH ? 190 : 150, (W - (cols - 1) * gap) / cols));
+    if (game.fitH) cw = Math.min(cw, Math.max(46, Math.floor(Math.max(300, vh - (table.getBoundingClientRect().top + window.scrollY) - 28) / game.fitH * AR)));
     var ch = Math.round(cw / AR), x0 = Math.max(0, Math.floor((W - (cols * cw + (cols - 1) * gap)) / 2));
     return { W: W, gap: gap, cw: cw, ch: ch, vh: vh, rowGap: Math.max(10, gap * 1.7), col: function (i) { return x0 + i * (cw + gap); } };
   }
