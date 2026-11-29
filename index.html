@@ -1707,7 +1707,7 @@ a.btn { text-decoration: none; }
       <div class="row"><button type="button" class="btn primary" id="updCheck">Check for updates</button><a class="btn ghost" id="updGet" href="#" target="_blank" rel="noopener noreferrer" hidden>Download</a><button type="button" class="btn primary" id="updInstall" hidden>Install update</button><button type="button" class="btn primary" id="updRestart" hidden>Restart now</button></div>
       <div class="bar" id="updBar" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="updBarFill"></i></div>
       <div id="updNotesBox" hidden><h3 class="eyebrow">What's new</h3><pre class="notes" id="updNotes"></pre></div>
-      <label class="rule inline"><input type="checkbox" id="updAuto"><span class="rtx"><b>Check automatically</b><small>Looks for a new version when the app opens, at most twice a day. Nothing is installed without you.</small></span></label>
+      <label class="rule inline"><input type="checkbox" id="updAuto"><span class="rtx"><b>Check automatically</b><small>Looks for a new version when the app opens and whenever you open this tab. Nothing is installed without you.</small></span></label>
       <details id="updAdv"><summary>Update source</summary>
         <div class="field"><label for="updRepo">GitHub repository</label><input type="text" id="updRepo" spellcheck="false" autocomplete="off" placeholder="owner/name"></div>
         <div class="row"><button type="button" class="btn ghost small" id="updRepoSave">Save</button><button type="button" class="btn ghost small" id="updRepoReset">Use default</button></div>
@@ -1759,7 +1759,7 @@ a.btn { text-decoration: none; }
 /* ===== Session logger: one log per launch, kept on this device (last 10) ===== */
 var CLOG = (function () {
   'use strict';
-  var VERSION = '1.1.1', MAX = 3000, KEEP = 10, DBN = 'deckhouse-logs', STORE = 'sessions';
+  var VERSION = '1.1.2', MAX = 3000, KEEP = 10, DBN = 'deckhouse-logs', STORE = 'sessions';
   var t0 = Date.now();
   var sess = { id: new Date(t0).toISOString().replace(/[-:T]/g, '').slice(0, 14) + '-' + Math.random().toString(36).slice(2, 6), started: t0, updated: t0, version: VERSION, errors: 0, entries: [], env: null, snap: '' };
   var snapFn = null, hostLog = null, timer = 0, dbp = null;
@@ -5224,7 +5224,7 @@ function backFan(g, list, x, y, width, z0) {
       $('pane-' + t.getAttribute('data-tab')).hidden = !on;
       if (on && focus) t.focus();
     });
-    if (name === 'updates') renderUpdates();
+    if (name === 'updates') { renderUpdates(); if (load('sol-upd-auto') !== '0' && inst.state !== 'downloading' && (!upd || Date.now() - (upd.t || 0) > 5 * 60 * 1000)) checkUpdates(false); }
     if (name === 'logs') renderLogs();
     if (name === 'about') renderAbout();
     CLOG.info('settings tab', name);
@@ -5326,7 +5326,7 @@ function backFan(g, list, x, y, width, z0) {
     if (!silent) { btn.disabled = true; $('updStatus').textContent = 'Checking…'; }
     CLOG.info('update check', { repo: r, current: CLOG.version });
     var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 9000);
-    return fetch('https://api.github.com/repos/' + r + '/releases/latest', { headers: { Accept: 'application/vnd.github+json' }, signal: ctl ? ctl.signal : undefined })
+    return fetch('https://api.github.com/repos/' + r + '/releases/latest', { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' }, signal: ctl ? ctl.signal : undefined })
       .then(function (res) {
         if (res.status === 404) return { t: Date.now(), err: 'No release has been published for ' + r + ' yet.' };
         if (res.status === 403 || res.status === 429) return { t: Date.now(), err: 'GitHub is limiting requests right now. Try again in a little while.' };
@@ -5455,7 +5455,7 @@ function backFan(g, list, x, y, width, z0) {
   setTimeout(function () {
     if (load('sol-upd-auto') === '0') return;
     var last = +load('sol-upd-time') || 0;
-    if (Date.now() - last < 12 * 3600 * 1000) return;
+    if (Date.now() - last < 2 * 3600 * 1000) return;
     checkUpdates(true);
   }, 4000);
 

@@ -29,8 +29,8 @@ node tests/updater_node.js   # AppImage swap safety checks (size, checksum, ELF)
 
 ## Updates
 
-Settings → Updates checks the newest **GitHub Release** of `Sunset-Soda/Deckhouse` (once when the app opens,
-which can be turned off). When one is newer, a notice appears and the gear shows a dot.
+Settings → Updates checks the newest **GitHub Release** of `Sunset-Soda/Deckhouse` (when the app opens and whenever the
+Updates tab is opened; this can be turned off). When one is newer, a notice appears and the gear shows a dot.
 
 - **AppImage:** *Install* downloads the new AppImage and swaps it in place of the running one. The file is only
   used if it is the right size, matches GitHub's checksum and is really a program; otherwise nothing changes.

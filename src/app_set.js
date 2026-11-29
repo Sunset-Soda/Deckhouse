@@ -69,7 +69,7 @@
       $('pane-' + t.getAttribute('data-tab')).hidden = !on;
       if (on && focus) t.focus();
     });
-    if (name === 'updates') renderUpdates();
+    if (name === 'updates') { renderUpdates(); if (load('sol-upd-auto') !== '0' && inst.state !== 'downloading' && (!upd || Date.now() - (upd.t || 0) > 5 * 60 * 1000)) checkUpdates(false); }
     if (name === 'logs') renderLogs();
     if (name === 'about') renderAbout();
     CLOG.info('settings tab', name);
@@ -171,7 +171,7 @@
     if (!silent) { btn.disabled = true; $('updStatus').textContent = 'Checking…'; }
     CLOG.info('update check', { repo: r, current: CLOG.version });
     var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 9000);
-    return fetch('https://api.github.com/repos/' + r + '/releases/latest', { headers: { Accept: 'application/vnd.github+json' }, signal: ctl ? ctl.signal : undefined })
+    return fetch('https://api.github.com/repos/' + r + '/releases/latest', { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' }, signal: ctl ? ctl.signal : undefined })
       .then(function (res) {
         if (res.status === 404) return { t: Date.now(), err: 'No release has been published for ' + r + ' yet.' };
         if (res.status === 403 || res.status === 429) return { t: Date.now(), err: 'GitHub is limiting requests right now. Try again in a little while.' };
@@ -300,7 +300,7 @@
   setTimeout(function () {
     if (load('sol-upd-auto') === '0') return;
     var last = +load('sol-upd-time') || 0;
-    if (Date.now() - last < 12 * 3600 * 1000) return;
+    if (Date.now() - last < 2 * 3600 * 1000) return;
     checkUpdates(true);
   }, 4000);
 

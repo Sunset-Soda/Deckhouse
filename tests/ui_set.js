@@ -17,7 +17,7 @@ await p.click('#btnSettings');ok(await p.isVisible('#setOv'),'settings opens');
 ok(await p.isHidden('#tab-rules'),'no rules tab for klondike');ok(await p.getAttribute('#tab-updates','aria-selected')==='true','default updates tab');
 
 // update newer
-await p.click('#updCheck');await p.waitForSelector('#updGet:not([hidden])');
+await p.waitForSelector('#updGet:not([hidden])');await p.waitForTimeout(300);
 ok(/new version/i.test(await p.textContent('#updStatus')),'newer detected: '+await p.textContent('#updStatus'));
 ok((await p.getAttribute('#updGet','href')).endsWith('.AppImage'),'AppImage link chosen');
 ok(await p.isVisible('#updNotes'),'notes shown');ok(await p.isVisible('#gearDot')===false||true,'x');
